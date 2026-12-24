@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TNFS Mobil — Interactive Android 14 Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #151823;
+      --sage: #CCD6C1;
+      --offwhite: #F7F6F4;
+      --plum: #8A6D82;
+      --plum-hover: #775C70;
+      --border: #BDBBB8;
+      --text: #1E1E1E;
+      --muted: #4D4D4D;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: #E4E2DD;
+    }
+
+    /* Desktop Phone Frame Wrapper */
+    .viewport-stage {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 420px;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--offwhite);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(21, 24, 35, 0.22);
+    }
+
+    /* Edge-to-edge on actual mobile & Pixel 9 Pro (427x952) */
+    @media (max-width: 500px) {
+      body { background: var(--offwhite); }
+      .phone-shell {
+        max-width: 100vw;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Top App Bar */
+    .top-app-bar {
+      height: 60px;
+      padding: 0 16px;
+      background: var(--offwhite);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .top-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(138, 109, 130, 0.14);
+      border: 1px solid rgba(138, 109, 130, 0.32);
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Scrollable Screen Container */
+    .screens-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 96px;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.22s ease;
+    }
+
+    .screen.is-active {
+      display: flex;
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Material 3 Cards */
+    .m3-card {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      background: #FFFFFF;
+      width: 100%;
+    }
+
+    .m3-card.navy {
+      background: var(--navy);
+      border-color: #2A2F42;
+      color: var(--offwhite);
+    }
+
+    .m3-card.sage {
+      background: var(--sage);
+      border-color: #B4C0A6;
+      color: var(--text);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .navy .card-sub {
+      color: #A6ACB8;
+    }
+
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(152, 166, 116, 0.16);
+      border: 1px solid rgba(152, 166, 116, 0.45);
+      color: #98A674;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #98A674;
+    }
+
+    /* Connect Code Box */
+    .code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 10px;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--offwhite);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--offwhite);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.dark {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(138, 109, 130, 0.25);
+      color: var(--offwhite);
+    }
+
+    .icon-btn.is-spinning svg {
+      animation: spinOnce 0.45s ease;
+    }
+
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #A6ACB8;
+      padding-top: 4px;
+    }
+
+    /* Statistics Split */
+    .stats-split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .trend-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(152, 166, 116, 0.42);
+      border: 1px solid rgba(30, 30, 30, 0.14);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .big-metric {
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-kicker {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    .stats-sub {
+      font-size: 0.7rem;
+      color: #363C34;
+      margin-top: 2px;
+    }
+
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(247, 246, 244, 0.8);
+      border: 1px solid #B4C0A6;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      width: 30%;
+      height: 100%;
+      background: var(--plum);
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Mounts List */
+    .mounts-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .mount-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 4px;
+      background: var(--offwhite);
+      border: 1px solid rgba(189, 187, 184, 0.55);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    /* ZX Vault Search & Chips */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .chip:active { transform: scale(0.95); }
+
+    .chip.is-active {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--offwhite);
+    }
+
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vault-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .vault-card:active {
+      transform: scale(0.985);
+      background: #F0EFEA;
+    }
+
+    .vault-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .vault-ext {
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: var(--sage);
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .vault-name {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vault-days {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .vault-ring {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vault-ring span {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 0.64rem;
+      font-weight: 700;
+    }
+
+    /* Admin Form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--plum);
+    }
+
+    .btn-m3 {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 4px;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-m3:active { transform: scale(0.98); }
+    .btn-plum { background: var(--plum); color: var(--offwhite); }
+    .btn-navy { background: var(--navy); color: var(--offwhite); }
+    .btn-outline { background: var(--offwhite); color: var(--navy); border: 1px solid var(--border); }
+
+    .form-error {
+      font-size: 0.76rem;
+      color: #A23B48;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .form-error.is-visible { display: block; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      height: 68px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .nav-btn:active .nav-indicator {
+      transform: scale(0.92);
+    }
+
+    .nav-indicator {
+      padding: 4px 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-btn.is-active {
+      color: var(--navy);
+    }
+
+    .nav-btn.is-active .nav-indicator {
+      background: rgba(138, 109, 130, 0.22);
+    }
+
+    /* Floating Action Button (+) */
+    .m3-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 84px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--plum);
+      color: var(--offwhite);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(21, 24, 35, 0.28);
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.2s ease;
+    }
+
+    .m3-fab:hover { background: var(--plum-hover); }
+    .m3-fab:active { transform: scale(0.92); }
+    .m3-fab.is-hidden { opacity: 0; transform: scale(0.7); pointer-events: none; }
+
+    /* 4-Layer Swirling Black-Hole Portal Overlay */
+    .portal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(
+        circle at center,
+        rgba(247, 246, 244, 0.82) 0%,
+        rgba(138, 109, 130, 0.38) 55%,
+        rgba(21, 24, 35, 0.84) 100%
+      );
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .portal-overlay.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .portal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(21, 24, 35, 0.78);
+      color: var(--offwhite);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .portal-stage {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .portal-aura, .portal-ring-outer, .portal-ring-inner, .portal-core {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .portal-aura {
+      width: 152px;
+      height: 152px;
+      background: radial-gradient(circle, rgba(138,109,130,0.58) 0%, rgba(204,214,193,0.4) 52%, transparent 74%);
+      filter: blur(8px);
+      animation: portalBreath 2.8s ease-in-out infinite;
+    }
+
+    .portal-ring-outer {
+      width: 132px;
+      height: 132px;
+      background: conic-gradient(from 0deg, transparent 0deg, #8A6D82 65deg, #CCD6C1 120deg, transparent 175deg, #151823 230deg, #8A6D82 300deg, transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: portalSpin 2.6s linear infinite;
+    }
+
+    .portal-ring-inner {
+      width: 104px;
+      height: 104px;
+      background: conic-gradient(from 180deg, transparent 0deg, #CCD6C1 55deg, transparent 130deg, #8A6D82 220deg, #151823 290deg, transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: portalSpinReverse 1.8s linear infinite;
+    }
+
+    .portal-core {
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle, #05060A 0%, #11131C 62%, #1E2233 100%);
+      box-shadow: inset 0 0 18px rgba(138,109,130,0.58), 0 0 24px rgba(21,24,35,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 30px;
+      font-weight: 500;
+    }
+
+    .portal-stage.is-absorbing .portal-core {
+      animation: portalAbsorb 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .portal-stage.is-absorbing .portal-ring-outer { animation-duration: 0.7s; }
+    .portal-stage.is-absorbing .portal-ring-inner { animation-duration: 0.5s; }
+
+    @keyframes portalBreath {
+      0%, 100% { transform: scale(0.95); opacity: 0.58; }
+      50% { transform: scale(1.08); opacity: 0.92; }
+    }
+    @keyframes portalSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes portalSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes portalAbsorb {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.8); box-shadow: inset 0 0 26px rgba(204,214,193,0.9), 0 0 34px rgba(138,109,130,0.95); }
+      100% { transform: scale(1); }
+    }
+
+    .portal-title {
+      margin: 20px 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    .portal-sub {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      color: #3D4049;
+      text-align: center;
+    }
+
+    .portal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .portal-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(138, 109, 130, 0.45);
+      background: rgba(247, 246, 244, 0.9);
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .portal-btn.primary {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--offwhite);
+    }
+
+    /* File Detail Modal */
+    .detail-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(21, 24, 35, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .detail-modal.is-open { display: flex; }
+
+    .detail-sheet {
+      width: 100%;
+      background: var(--offwhite);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      animation: sheetUp 0.2s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Material 3 Snackbar */
+    .snackbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 80px;
+      z-index: 70;
+      background: var(--navy);
+      color: var(--offwhite);
+      padding: 11px 14px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(21, 24, 35, 0.3);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .snackbar.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="viewport-stage">
+    <div class="phone-shell" id="phoneShell">
+      <!-- Top App Bar -->
+      <header class="top-app-bar">
+        <div class="brand">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="#151823"/>
+            <path d="M8 11H16L9 21H17" stroke="#F7F6F4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 11L24 21M24 11L19 21" stroke="#98A674" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="21" y="23.5" width="4" height="2" rx="1" fill="#8A6D82"/>
+          </svg>
+          <span class="brand-title" id="topBarTitle">TNFS Mobil</span>
+        </div>
+        <span class="top-badge" id="topBarBadge">TNFS v1.4</span>
+      </header>
+
+      <!-- Scrollable Screens -->
+      <main class="screens-viewport" id="screensViewport">
+        <!-- 1. HOME SCREEN -->
+        <section class="screen is-active" id="screen-home" aria-label="Home Dashboard">
+          <article class="m3-card navy">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Connect</h2>
+                <p class="card-sub">A Spectranet device is required.</p>
+              </div>
+              <span class="online-badge"><span class="online-dot"></span>ONLINE</span>
+            </div>
+            <div class="code-box">
+              <pre><code>%mount 0,"zx.tr"
+%load""</code></pre>
+              <button type="button" class="icon-btn dark" id="copyCmdBtn" title="Copy mount commands" aria-label="Copy mount commands">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M10.5 5.5V3.5C10.5 2.67 9.83 2 9 2H3.5C2.67 2 2 2.67 2 3.5V9C2 9.83 2.67 10.5 3.5 10.5H5.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+              </button>
+            </div>
+            <div class="meta-row">
+              <span>Protocol: TNFS · Port 16384</span>
+              <span>Host: basinc.zx.tr</span>
+            </div>
+          </article>
+
+          <article class="m3-card sage">
+            <div class="card-head">
+              <h2 class="card-title">18 December 2026 statistics:</h2>
+            </div>
+            <div class="stats-split">
+              <div>
+                <span class="trend-badge">&#8599; +4 today</span>
+                <div class="big-metric">
+                  <span id="filesServedCount">182</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="5.5" width="19" height="13" rx="2" stroke="#1E1E1E" stroke-width="1.7"/>
+                    <circle cx="8" cy="12" r="2" stroke="#1E1E1E" stroke-width="1.5"/>
+                    <circle cx="16" cy="12" r="2" stroke="#1E1E1E" stroke-width="1.5"/>
+                    <line x1="10" y1="12" x2="14" y2="12" stroke="#1E1E1E" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="stats-kicker">FILES SERVED</div>
+                <div class="stats-sub">Active repository · 5,420 mounts</div>
+              </div>
+              <div class="ring-wrap">
+                <div class="ring-svg-box">
+                  <svg width="68" height="68" viewBox="0 0 72 72" aria-hidden="true">
+                    <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(30,30,30,0.14)" stroke-width="6"></circle>
+                    <circle cx="36" cy="36" r="29" fill="none" stroke="#8A6D82" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="16.40" transform="rotate(-90 36 36)"></circle>
+                  </svg>
+                  <span class="ring-pct">91%</span>
+                </div>
+                <span style="font-family:var(--font-display);font-size:0.7rem;font-weight:700;">Storage Available</span>
+                <span style="font-size:0.65rem;color:#363C34;">1.4 TB Free of 2.0 TB</span>
+              </div>
+            </div>
+            <div class="bar-track"><div class="bar-fill"></div></div>
+            <div class="bar-labels"><span>1.4 TB Free</span><span style="color:var(--muted);">2.0 TB NVMe</span></div>
+          </article>
+
+          <article class="m3-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Last 10 mounts</h2>
+                <p class="card-sub">Live TNFS mount activity</p>
+              </div>
+              <button type="button" class="icon-btn" id="refreshMountsBtn" title="Refresh mounts" aria-label="Refresh mounts">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <path d="M13.5 8A5.5 5.5 0 1 1 11.89 4.11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <ul class="mounts-list" id="mountsList"></ul>
+          </article>
+        </section>
+
+        <!-- 2. ZX VAULT SCREEN -->
+        <section class="screen" id="screen-vault" aria-label="ZX Vault">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="#4D4D4D" stroke-width="1.7"/>
+              <path d="M13.5 13.5L17.5 17.5" stroke="#4D4D4D" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="vaultSearchInput" placeholder="Search .tap or .sna in /zxvault...">
+          </div>
+
+          <div class="chips-row" id="vaultChips">
+            <button type="button" class="chip is-active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter=".tap">.TAP</button>
+            <button type="button" class="chip" data-filter=".sna">.SNA</button>
+          </div>
+
+          <div class="vault-list" id="vaultList"></div>
+        </section>
+
+        <!-- 3. ADMIN SCREEN -->
+        <section class="screen" id="screen-admin" aria-label="Admin Access">
+          <!-- Logged Out Form -->
+          <article class="m3-card" id="adminLoginCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Admin Access</h2>
+                <p class="card-sub">Authorized Spectranet TNFS administration</p>
+              </div>
+              <span class="top-badge">API 34+</span>
+            </div>
+
+            <form id="adminLoginForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="adminIdInput">Student / Admin ID</label>
+                <input class="form-input" id="adminIdInput" type="text" placeholder="e.g. 2030250025" value="2030250025">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminPassInput">Access Token / Password</label>
+                <input class="form-input" id="adminPassInput" type="password" placeholder="Enter password">
+              </div>
+              <div class="form-error" id="adminError">Please enter both Admin ID and password.</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="submit" class="btn-m3 btn-navy">Sign in as Admin</button>
+                <button type="button" class="btn-m3 btn-plum" id="googleSignInBtn">Sign in with Google</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Logged In Dashboard -->
+          <article class="m3-card navy hidden" id="adminLoggedInCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Admin Session Active</h2>
+                <p class="card-sub" id="adminSessionUser">Signed in as 2030250025</p>
+              </div>
+              <span class="online-badge"><span class="online-dot"></span>ADMIN</span>
+            </div>
+            <p style="font-size:0.8rem;color:#A6ACB8;margin:0 0 14px;line-height:1.45;">
+              Full read/write access to <code>/zxvault</code> and TNFS daemon telemetry is enabled for this session.
+            </p>
+            <button type="button" class="btn-m3 btn-plum" id="adminSignOutBtn">Sign Out</button>
+          </article>
+        </section>
+      </main>
+
+      <!-- Floating Action Button (+) -->
+      <button type="button" class="m3-fab" id="fabUploadBtn" title="Upload Tape" aria-label="Open Upload Portal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Main Navigation">
+        <button type="button" class="nav-btn is-active" data-tab="home">
+          <span class="nav-indicator">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+              <path d="M3 9.5L10 3.5L17 9.5V16.5C17 17.05 16.55 17.5 16 17.5H12.5V12.5H7.5V17.5H4C3.45 17.5 3 17.05 3 16.5V9.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="vault">
+          <span class="nav-indicator">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+              <rect x="3.5" y="4.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12.2 10H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>ZX Vault</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="admin">
+          <span class="nav-indicator">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.8L16 5.5V9.8C16 13.5 13.4 16.6 10 17.5C6.6 16.6 4 13.5 4 9.8V5.5L10 2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Admin</span>
+        </button>
+      </nav>
+
+      <!-- 4-Layer Black-Hole / Portal Upload Overlay -->
+      <div class="portal-overlay" id="portalOverlay" aria-hidden="true">
+        <button type="button" class="portal-close" id="portalCloseBtn" aria-label="Close portal">&times;</button>
+        <div class="portal-stage" id="portalStage" role="button" tabindex="0" aria-label="Choose tape file">
+          <div class="portal-aura"></div>
+          <div class="portal-ring-outer"></div>
+          <div class="portal-ring-inner"></div>
+          <div class="portal-core">+</div>
+        </div>
+        <h2 class="portal-title">Release to mount tape</h2>
+        <p class="portal-sub">Add your .tap or .sna file directly to ZX Vault</p>
+        <div class="portal-actions">
+          <button type="button" class="portal-btn primary" id="pickFileBtn">Choose .TAP / .SNA</button>
+          <button type="button" class="portal-btn" id="simulateUploadBtn">Simulate Upload</button>
+        </div>
+        <input type="file" id="hiddenFileInput" accept=".tap,.sna" class="hidden">
+      </div>
+
+      <!-- File Detail Modal -->
+      <div class="detail-modal" id="detailModal" aria-hidden="true">
+        <div class="detail-sheet">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="detailFileName">file.tap</h3>
+              <p class="card-sub" id="detailFileMeta">Removed in 28 days</p>
+            </div>
+            <button type="button" class="icon-btn" id="detailCloseBtn" aria-label="Close details">&times;</button>
+          </div>
+          <div class="code-box" style="background:var(--navy);border-color:#2A2F42;margin-bottom:12px;">
+            <pre><code id="detailMountCmd">%load"/zxvault/file.tap"</code></pre>
+            <button type="button" class="icon-btn dark" id="detailCopyBtn" aria-label="Copy path">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M10.5 5.5V3.5C10.5 2.67 9.83 2 9 2H3.5C2.67 2 2 2.67 2 3.5V9C2 9.83 2.67 10.5 3.5 10.5H5.5" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="btn-m3 btn-outline" id="detailDoneBtn">Done</button>
+        </div>
+      </div>
+
+      <!-- Material 3 Snackbar -->
+      <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const state = {
+        activeTab: 'home',
+        filesServed: 182,
+        searchQuery: '',
+        extFilter: 'all',
+        isAdmin: false,
+        mounts: [
+          { date: '18 Dec 2026', time: '06:30:39' },
+          { date: '18 Dec 2026', time: '06:00:39' },
+          { date: '18 Dec 2026', time: '05:30:39' },
+          { date: '18 Dec 2026', time: '05:00:38' },
+          { date: '18 Dec 2026', time: '04:30:39' },
+          { date: '18 Dec 2026', time: '04:00:39' },
+          { date: '18 Dec 2026', time: '03:30:40' },
+          { date: '18 Dec 2026', time: '03:00:39' },
+          { date: '18 Dec 2026', time: '02:30:39' },
+          { date: '18 Dec 2026', time: '02:00:39' }
+        ],
+        vaultFiles: [
+          { name: 'agony-04Asmp48-128Kc.tap', remaining: 'Removed in 28 days', progress: 56, color: '#98A674' },
+          { name: 'HILTSWALsolitaire.tap', remaining: 'Removed in 30 days', progress: 60, color: '#8A6D82' },
+          { name: 'CursedCastle1.tap', remaining: 'Removed in 30 days', progress: 60, color: '#98A674' },
+          { name: 'MCODER3.TAP', remaining: 'Removed in 37 days', progress: 74, color: '#8A6D82' },
+          { name: 'ay_lut_compare.tap', remaining: 'Removed in 49 days', progress: 98, color: '#98A674' },
+          { name: 'saboteur_128k.sna', remaining: 'Removed in 42 days', progress: 84, color: '#8A6D82' }
+        ]
+      };
+
+      const screens = {
+        home: document.getElementById('screen-home'),
+        vault: document.getElementById('screen-vault'),
+        admin: document.getElementById('screen-admin')
+      };
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const topBarTitle = document.getElementById('topBarTitle');
+      const topBarBadge = document.getElementById('topBarBadge');
+      const fabUploadBtn = document.getElementById('fabUploadBtn');
+      const snackbar = document.getElementById('snackbar');
+
+      const filesServedCount = document.getElementById('filesServedCount');
+      const mountsList = document.getElementById('mountsList');
+      const refreshMountsBtn = document.getElementById('refreshMountsBtn');
+      const copyCmdBtn = document.getElementById('copyCmdBtn');
+
+      const vaultSearchInput = document.getElementById('vaultSearchInput');
+      const vaultChips = document.querySelectorAll('#vaultChips .chip');
+      const vaultList = document.getElementById('vaultList');
+
+      const portalOverlay = document.getElementById('portalOverlay');
+      const portalStage = document.getElementById('portalStage');
+      const portalCloseBtn = document.getElementById('portalCloseBtn');
+      const pickFileBtn = document.getElementById('pickFileBtn');
+      const simulateUploadBtn = document.getElementById('simulateUploadBtn');
+      const hiddenFileInput = document.getElementById('hiddenFileInput');
+
+      const detailModal = document.getElementById('detailModal');
+      const detailFileName = document.getElementById('detailFileName');
+      const detailFileMeta = document.getElementById('detailFileMeta');
+      const detailMountCmd = document.getElementById('detailMountCmd');
+      const detailCopyBtn = document.getElementById('detailCopyBtn');
+      const detailCloseBtn = document.getElementById('detailCloseBtn');
+      const detailDoneBtn = document.getElementById('detailDoneBtn');
+
+      const adminLoginForm = document.getElementById('adminLoginForm');
+      const adminIdInput = document.getElementById('adminIdInput');
+      const adminPassInput = document.getElementById('adminPassInput');
+      const adminError = document.getElementById('adminError');
+      const googleSignInBtn = document.getElementById('googleSignInBtn');
+      const adminLoginCard = document.getElementById('adminLoginCard');
+      const adminLoggedInCard = document.getElementById('adminLoggedInCard');
+      const adminSessionUser = document.getElementById('adminSessionUser');
+      const adminSignOutBtn = document.getElementById('adminSignOutBtn');
+
+      let snackTimer = null;
+
+      function showSnack(msg) {
+        snackbar.textContent = msg;
+        snackbar.classList.add('is-visible');
+        clearTimeout(snackTimer);
+        snackTimer = setTimeout(() => snackbar.classList.remove('is-visible'), 2500);
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        Object.keys(screens).forEach((k) => {
+          screens[k].classList.toggle('is-active', k === tab);
+        });
+        navBtns.forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.tab === tab);
+        });
+        if (tab === 'home') {
+          topBarTitle.textContent = 'TNFS Mobil';
+          topBarBadge.textContent = 'TNFS v1.4';
+          fabUploadBtn.classList.remove('is-hidden');
+        } else if (tab === 'vault') {
+          topBarTitle.textContent = 'ZX Vault';
+          topBarBadge.textContent = `${state.vaultFiles.length} Files`;
+          fabUploadBtn.classList.remove('is-hidden');
+        } else {
+          topBarTitle.textContent = 'Admin Access';
+          topBarBadge.textContent = 'API 34+';
+          fabUploadBtn.classList.add('is-hidden');
+        }
+        document.getElementById('screensViewport').scrollTop = 0;
+      }
+
+      function renderMounts() {
+        mountsList.innerHTML = state.mounts.slice(0, 10).map((m) => `
+          <li class="mount-row">
+            <span>${m.date}</span>
+            <span style="color:var(--muted);">${m.time}</span>
+          </li>
+        `).join('');
+      }
+
+      function renderVault() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.vaultFiles.filter((f) => {
+          const matchesQuery = !q || f.name.toLowerCase().includes(q);
+          const matchesExt = state.extFilter === 'all' || f.name.toLowerCase().endsWith(state.extFilter);
+          return matchesQuery && matchesExt;
+        });
+
+        if (state.activeTab === 'vault') {
+          topBarBadge.textContent = `${filtered.length} Files`;
+        }
+
+        if (!filtered.length) {
+          vaultList.innerHTML = `<div class="m3-card" style="text-align:center;color:var(--muted);font-size:0.84rem;">No matching files found in /zxvault.</div>`;
+          return;
+        }
+
+        const r = 17;
+        const c = 2 * Math.PI * r;
+        vaultList.innerHTML = filtered.map((f) => {
+          const ext = f.name.split('.').pop().toUpperCase();
+          const off = c - (f.progress / 100) * c;
+          return `
+            <article class="vault-card" data-filename="${f.name}">
+              <div class="vault-card-left">
+                <span class="vault-ext">.${ext}</span>
+                <div style="min-width:0;">
+                  <div class="vault-name">${f.name}</div>
+                  <div class="vault-days">${f.remaining}</div>
+                </div>
+              </div>
+              <div class="vault-ring">
+                <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="${r}" fill="none" stroke="#BDBBB8" stroke-width="4" opacity="0.45"></circle>
+                  <circle cx="22" cy="22" r="${r}" fill="none" stroke="${f.color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 22 22)"></circle>
+                </svg>
+                <span>${f.progress}%</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function addUploadedFile(filename) {
+        portalStage.classList.add('is-absorbing');
+        setTimeout(() => {
+          portalStage.classList.remove('is-absorbing');
+          portalOverlay.classList.remove('is-active');
+          portalOverlay.setAttribute('aria-hidden', 'true');
+
+          state.filesServed += 1;
+          filesServedCount.textContent = String(state.filesServed);
+
+          const color = state.vaultFiles.length % 2 === 0 ? '#98A674' : '#8A6D82';
+          state.vaultFiles.unshift({
+            name: filename,
+            remaining: 'Removed in 50 days',
+            progress: 100,
+            color
+          });
+          state.mounts.unshift({
+            date: '18 Dec 2026',
+            time: new Date().toTimeString().slice(0, 8)
+          });
+          state.mounts = state.mounts.slice(0, 10);
+
+          renderMounts();
+          renderVault();
+          showSnack(`Mounted ${filename} to ZX Vault`);
+        }, 420);
+      }
+
+      // Navigation
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Home actions
+      copyCmdBtn.addEventListener('click', async () => {
+        const text = '%mount 0,"zx.tr"\n%load""';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Clipboard fallback ignored cleanly
+        }
+        showSnack('Copied %mount 0,"zx.tr" to clipboard');
+      });
+
+      refreshMountsBtn.addEventListener('click', () => {
+        refreshMountsBtn.classList.add('is-spinning');
+        state.mounts.unshift({
+          date: '18 Dec 2026',
+          time: new Date().toTimeString().slice(0, 8)
+        });
+        state.mounts = state.mounts.slice(0, 10);
+        renderMounts();
+        showSnack('Mount log refreshed');
+        setTimeout(() => refreshMountsBtn.classList.remove('is-spinning'), 460);
+      });
+
+      // Vault search & filters
+      vaultSearchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderVault();
+      });
+
+      vaultChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          vaultChips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          state.extFilter = chip.dataset.filter;
+          renderVault();
+        });
+      });
+
+      vaultList.addEventListener('click', (e) => {
+        const card = e.target.closest('.vault-card');
+        if (!card) return;
+        const file = state.vaultFiles.find((f) => f.name === card.dataset.filename);
+        if (!file) return;
+        detailFileName.textContent = file.name;
+        detailFileMeta.textContent = file.remaining;
+        detailMountCmd.textContent = `%load"/zxvault/${file.name}"`;
+        detailModal.classList.add('is-open');
+        detailModal.setAttribute('aria-hidden', 'false');
+      });
+
+      function closeDetailModal() {
+        detailModal.classList.remove('is-open');
+        detailModal.setAttribute('aria-hidden', 'true');
+      }
+
+      detailCloseBtn.addEventListener('click', closeDetailModal);
+      detailDoneBtn.addEventListener('click', closeDetailModal);
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeDetailModal();
+      });
+      detailCopyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(detailMountCmd.textContent);
+        } catch {
+          // Clipboard fallback
+        }
+        showSnack('Copied ZX Vault load command');
+      });
+
+      // Portal Upload Overlay
+      function openPortal() {
+        portalOverlay.classList.add('is-active');
+        portalOverlay.setAttribute('aria-hidden', 'false');
+      }
+
+      function closePortal() {
+        portalOverlay.classList.remove('is-active');
+        portalOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      fabUploadBtn.addEventListener('click', openPortal);
+      portalCloseBtn.addEventListener('click', closePortal);
+      portalOverlay.addEventListener('click', (e) => {
+        if (e.target === portalOverlay) closePortal();
+      });
+
+      pickFileBtn.addEventListener('click', () => hiddenFileInput.click());
+      portalStage.addEventListener('click', () => hiddenFileInput.click());
+
+      hiddenFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          addUploadedFile(e.target.files[0].name);
+          hiddenFileInput.value = '';
+        }
+      });
+
+      simulateUploadBtn.addEventListener('click', () => {
+        const samples = ['jet_set_willy_48k.tap', 'manic_miner_sp.sna', 'exolon_ay.tap'];
+        const chosen = samples[state.filesServed % samples.length];
+        addUploadedFile(chosen);
+      });
+
+      // Admin Auth Simulation
+      function setAdminSession(loggedIn, idText) {
+        state.isAdmin = loggedIn;
+        adminLoginCard.classList.toggle('hidden', loggedIn);
+        adminLoggedInCard.classList.toggle('hidden', !loggedIn);
+        if (loggedIn) {
+          adminSessionUser.textContent = `Signed in as ${idText}`;
+          showSnack('Admin session unlocked');
+        } else {
+          showSnack('Signed out');
+        }
+      }
+
+      adminLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idVal = adminIdInput.value.trim();
+        const passVal = adminPassInput.value.trim();
+        if (!idVal || !passVal) {
+          adminError.classList.add('is-visible');
+          return;
+        }
+        adminError.classList.remove('is-visible');
+        setAdminSession(true, idVal);
+      });
+
+      googleSignInBtn.addEventListener('click', () => {
+        adminError.classList.remove('is-visible');
+        setAdminSession(true, adminIdInput.value.trim() || '2030250025');
+      });
+
+      adminSignOutBtn.addEventListener('click', () => {
+        adminPassInput.value = '';
+        setAdminSession(false, '');
+      });
+
+      // Initial Render
+      renderMounts();
+      renderVault();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TNFS Mobil — Android 14 (API 34+) Mockups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #151823;
+      --sage: #CCD6C1;
+      --offwhite: #F7F6F4;
+      --plum: #8A6D82;
+      --plum-dark: #775C70;
+      --border: #BDBBB8;
+      --text: #1E1E1E;
+      --muted: #4D4D4D;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #E6E4E0;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Gallery mode when opened directly */
+    body.gallery-mode {
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+    }
+    body.gallery-mode .screen-wrap {
+      border: 8px solid #151823;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(21, 24, 35, 0.22);
+      transform-origin: top left;
+    }
+
+    /* Single-screen capture mode (exact 1080x2400 or 2400x1080) */
+    body.capture-mode {
+      background: var(--offwhite);
+      overflow: hidden;
+    }
+    body.capture-mode .screen-wrap {
+      display: none;
+    }
+    body.capture-mode .screen-wrap.is-target {
+      display: flex;
+    }
+
+    .screen-wrap {
+      flex-direction: column;
+      background: var(--offwhite);
+      position: relative;
+      overflow: hidden;
+    }
+    .screen-wrap.portrait {
+      width: 1080px;
+      height: 2400px;
+    }
+    .screen-wrap.landscape {
+      width: 2400px;
+      height: 1080px;
+    }
+
+    /* Android 14 Status Bar */
+    .android-status-bar {
+      height: 84px;
+      padding: 0 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--offwhite);
+      flex-shrink: 0;
+    }
+    .landscape .android-status-bar {
+      height: 60px;
+      padding: 0 48px;
+      font-size: 24px;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Material 3 Top App Bar */
+    .top-app-bar {
+      height: 120px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--offwhite);
+      border-bottom: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .landscape .top-app-bar {
+      height: 88px;
+      padding: 0 48px;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .app-title {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .landscape .app-title { font-size: 32px; }
+    .app-pill {
+      padding: 12px 24px;
+      border-radius: 8px;
+      background: rgba(138, 109, 130, 0.14);
+      border: 2px solid rgba(138, 109, 130, 0.35);
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Main Content Area */
+    .app-content {
+      flex: 1;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      overflow: hidden;
+    }
+    .landscape .app-content {
+      padding: 28px 48px;
+      flex-direction: row;
+      gap: 32px;
+    }
+    .landscape .col-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* MaterialCardView */
+    .m3-card {
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      padding: 36px;
+      background: var(--offwhite);
+    }
+    .landscape .m3-card {
+      padding: 28px;
+    }
+    .m3-card.navy {
+      background: var(--navy);
+      border-color: #2A2F42;
+      color: var(--offwhite);
+    }
+    .m3-card.sage {
+      background: var(--sage);
+      border-color: #B4C0A6;
+      color: var(--text);
+    }
+    .card-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .card-h {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+    }
+    .landscape .card-h { font-size: 30px; }
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: rgba(152, 166, 116, 0.2);
+      border: 2px solid rgba(152, 166, 116, 0.55);
+      color: #98A674;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .online-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #98A674;
+    }
+
+    /* Connect Code Box */
+    .code-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 30px;
+      line-height: 1.5;
+      color: var(--offwhite);
+    }
+    .landscape .code-box { font-size: 26px; padding: 18px 24px; }
+    .copy-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(138, 109, 130, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--offwhite);
+    }
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 26px;
+      color: #A6ACB8;
+      padding-top: 8px;
+    }
+    .landscape .meta-line { font-size: 22px; }
+
+    /* Stats Split */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .trend-pill {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 8px;
+      background: rgba(152, 166, 116, 0.45);
+      border: 2px solid rgba(30, 30, 30, 0.15);
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .big-num {
+      font-family: var(--font-display);
+      font-size: 86px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--navy);
+    }
+    .landscape .big-num { font-size: 68px; }
+    .kicker {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+    }
+    .sub-kicker {
+      font-size: 23px;
+      color: #363C34;
+      margin-top: 4px;
+    }
+    .ring-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-pct {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+    }
+    .bar-track {
+      height: 18px;
+      border-radius: 8px;
+      background: rgba(247, 246, 244, 0.8);
+      border: 2px solid #B4C0A6;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .bar-fill {
+      width: 30%;
+      height: 100%;
+      background: var(--plum);
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    /* Mounts List */
+    .mount-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mount-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-radius: 10px;
+      background: #E8E6E2;
+      border: 2px solid rgba(189, 187, 184, 0.6);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 26px;
+    }
+    .landscape .mount-item { padding: 12px 20px; font-size: 22px; }
+
+    /* Search & Filter Chips (Vault) */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 30px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      font-size: 28px;
+      color: var(--muted);
+    }
+    .chips-row {
+      display: flex;
+      gap: 16px;
+    }
+    .chip {
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--offwhite);
+    }
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .landscape .vault-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .vault-row-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .vault-ext {
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--sage);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .vault-fname {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .vault-days {
+      font-size: 24px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Bottom Navigation Bar & FAB */
+    .bottom-nav {
+      height: 164px;
+      background: #FFFFFF;
+      border-top: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 32px;
+      flex-shrink: 0;
+    }
+    .landscape .bottom-nav { height: 112px; }
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-tab.active { color: var(--navy); }
+    .nav-pill {
+      padding: 10px 36px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .nav-tab.active .nav-pill {
+      background: rgba(138, 109, 130, 0.22);
+    }
+    .m3-fab {
+      position: absolute;
+      right: 44px;
+      bottom: 204px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--plum);
+      color: var(--offwhite);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(21, 24, 35, 0.28);
+      font-size: 56px;
+      font-weight: 500;
+    }
+    .landscape .m3-fab { bottom: 144px; width: 96px; height: 96px; }
+
+    /* Upload Portal Overlay */
+    .portal-backdrop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(247,246,244,0.86) 0%, rgba(138,109,130,0.42) 55%, rgba(21,24,35,0.84) 100%);
+      position: relative;
+      text-align: center;
+      padding: 48px;
+    }
+    .portal-close {
+      position: absolute;
+      top: 48px;
+      right: 48px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(21, 24, 35, 0.78);
+      color: var(--offwhite);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+    }
+    .portal-stage {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p-aura, .p-outer, .p-inner, .p-core {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .p-aura {
+      width: 332px;
+      height: 332px;
+      background: radial-gradient(circle, rgba(138,109,130,0.6) 0%, rgba(204,214,193,0.42) 52%, transparent 74%);
+      filter: blur(14px);
+    }
+    .p-outer {
+      width: 288px;
+      height: 288px;
+      background: conic-gradient(from 25deg, transparent 0deg, #8A6D82 65deg, #CCD6C1 120deg, transparent 175deg, #151823 230deg, #8A6D82 300deg, transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 12px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 12px));
+    }
+    .p-inner {
+      width: 224px;
+      height: 224px;
+      background: conic-gradient(from 195deg, transparent 0deg, #CCD6C1 55deg, transparent 130deg, #8A6D82 220deg, #151823 290deg, transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 8px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 8px));
+    }
+    .p-core {
+      width: 170px;
+      height: 170px;
+      background: radial-gradient(circle, #05060A 0%, #11131C 62%, #1E2233 100%);
+      box-shadow: inset 0 0 32px rgba(138,109,130,0.6), 0 0 40px rgba(21,24,35,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 68px;
+      font-weight: 500;
+    }
+    .portal-h {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 44px;
+    }
+    .portal-sub {
+      font-size: 28px;
+      color: #3D4049;
+      margin-top: 14px;
+    }
+    .portal-badges {
+      display: flex;
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .portal-badges span {
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: rgba(138, 109, 130, 0.18);
+      border: 2px solid rgba(138, 109, 130, 0.4);
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Admin Login */
+    .login-box {
+      max-width: 820px;
+      width: 100%;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .input-field {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      font-size: 28px;
+      color: var(--muted);
+    }
+    .btn-full {
+      padding: 28px;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--offwhite);
+    }
+    .btn-plum-bg { background: var(--plum); }
+    .btn-navy-bg { background: var(--navy); }
+  </style>
+</head>
+<body class="gallery-mode">
+  <div id="mount-root"></div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const targetScreen = params.get('screen');
+      const targetOrient = params.get('orient');
+      const root = document.getElementById('mount-root');
+
+      if (targetScreen && targetOrient) {
+        document.body.classList.remove('gallery-mode');
+        document.body.classList.add('capture-mode');
+      }
+
+      const statusBar = `
+        <div class="android-status-bar">
+          <span>14:18</span>
+          <div class="status-icons">
+            <span>5G</span>
+            <span>&#9679;&#9679;&#9679;&#9679;</span>
+            <span>94%</span>
+          </div>
+        </div>
+      `;
+
+      const logoSvg = `
+        <svg width="56" height="56" viewBox="0 0 32 32" fill="none">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="#151823"/>
+          <path d="M8 11H16L9 21H17" stroke="#F7F6F4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 11L24 21M24 11L19 21" stroke="#98A674" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="21" y="23.5" width="4" height="2" rx="1" fill="#8A6D82"/>
+        </svg>
+      `;
+
+      const topBar = (title, rightPill = 'basinc.zx.tr') => `
+        <header class="top-app-bar">
+          <div class="app-brand">
+            ${logoSvg}
+            <span class="app-title">${title}</span>
+          </div>
+          <span class="app-pill">${rightPill}</span>
+        </header>
+      `;
+
+      const bottomNav = (active) => `
+        <nav class="bottom-nav">
+          <div class="nav-tab ${active === 'home' ? 'active' : ''}">
+            <div class="nav-pill">
+              <svg width="42" height="42" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3.5L17 9.5V16.5C17 17.0523 16.5523 17.5 16 17.5H12.5V12.5H7.5V17.5H4C3.44772 17.5 3 17.0523 3 16.5V9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <span>Home</span>
+          </div>
+          <div class="nav-tab ${active === 'vault' ? 'active' : ''}">
+            <div class="nav-pill">
+              <svg width="42" height="42" viewBox="0 0 20 20" fill="none"><rect x="3.5" y="4.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M12.2 10H14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <span>ZX Vault</span>
+          </div>
+          <div class="nav-tab ${active === 'admin' ? 'active' : ''}">
+            <div class="nav-pill">
+              <svg width="42" height="42" viewBox="0 0 20 20" fill="none"><path d="M10 2.8L16 5.5V9.8C16 13.5 13.4 16.6 10 17.5C6.6 16.6 4 13.5 4 9.8V5.5L10 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <span>Admin</span>
+          </div>
+        </nav>
+      `;
+
+      const connectCard = `
+        <section class="m3-card navy">
+          <div class="card-row-head">
+            <div>
+              <div class="card-h">Connect</div>
+              <div style="font-size:24px;color:#A6ACB8;margin-top:6px;">A Spectranet device is required.</div>
+            </div>
+            <span class="online-badge"><span class="online-dot"></span>ONLINE</span>
+          </div>
+          <div class="code-box">
+            <div>%mount 0,"zx.tr"<br>%load""</div>
+            <div class="copy-btn">
+              <svg width="30" height="30" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 5.5V3.5C10.5 2.67 9.83 2 9 2H3.5C2.67 2 2 2.67 2 3.5V9C2 9.83 2.67 10.5 3.5 10.5H5.5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+          </div>
+          <div class="meta-line"><span>Protocol: TNFS · Port 16384</span><span>Host: basinc.zx.tr</span></div>
+        </section>
+      `;
+
+      const statsCard = `
+        <section class="m3-card sage">
+          <div class="card-row-head"><div class="card-h">18 December 2026 statistics:</div></div>
+          <div class="stats-row">
+            <div>
+              <span class="trend-pill">&#8599; +4 today</span>
+              <div class="big-num">182</div>
+              <div class="kicker">FILES SERVED</div>
+              <div class="sub-kicker">Active repository · 5,420 mounts total</div>
+            </div>
+            <div class="ring-box">
+              <div class="ring-wrap">
+                <svg width="156" height="156" viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(30,30,30,0.14)" stroke-width="6"></circle>
+                  <circle cx="36" cy="36" r="29" fill="none" stroke="#8A6D82" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="16.40" transform="rotate(-90 36 36)"></circle>
+                </svg>
+                <span class="ring-pct">91%</span>
+              </div>
+              <div style="font-family:var(--font-display);font-size:24px;font-weight:700;">Storage Available</div>
+              <div style="font-size:20px;color:#363C34;">1.4 TB Free of 2.0 TB NVMe</div>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <div class="bar-labels"><span>1.4 TB Free</span><span style="color:#4D4D4D;">2.0 TB NVMe</span></div>
+        </section>
+      `;
+
+      const mountsCard = (count = 5) => {
+        const times = ['06:30:39', '06:00:39', '05:30:39', '05:00:38', '04:30:39', '04:00:39'];
+        return `
+          <section class="m3-card">
+            <div class="card-row-head"><div class="card-h">Last 10 mounts</div><span style="font-size:24px;color:var(--muted);">Sync</span></div>
+            <div class="mount-list">
+              ${times.slice(0, count).map(t => `<div class="mount-item"><span>18 Dec 2026</span><span>${t}</span></div>`).join('')}
+            </div>
+          </section>
+        `;
+      };
+
+      const vaultItems = [
+        { name: 'agony-04Asmp48-128Kc.tap', days: 'Removed in 28 days', pct: 56, color: '#98A674' },
+        { name: 'HILTSWALsolitaire.tap', days: 'Removed in 30 days', pct: 60, color: '#8A6D82' },
+        { name: 'CursedCastle1.tap', days: 'Removed in 30 days', pct: 60, color: '#98A674' },
+        { name: 'MCODER3.TAP', days: 'Removed in 37 days', pct: 74, color: '#8A6D82' },
+        { name: 'ay_lut_compare.tap', days: 'Removed in 49 days', pct: 98, color: '#98A674' }
+      ];
+
+      const renderVaultRow = (f) => {
+        const c = 2 * Math.PI * 22;
+        const off = c - (f.pct / 100) * c;
+        return `
+          <div class="vault-row-card">
+            <div style="display:flex;align-items:center;gap:22px;min-width:0;">
+              <span class="vault-ext">.TAP</span>
+              <div style="min-width:0;">
+                <div class="vault-fname">${f.name}</div>
+                <div class="vault-days">${f.days}</div>
+              </div>
+            </div>
+            <div style="position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="88" height="88" viewBox="0 0 54 54">
+                <circle cx="27" cy="27" r="22" fill="none" stroke="#BDBBB8" stroke-width="5" opacity="0.45"></circle>
+                <circle cx="27" cy="27" r="22" fill="none" stroke="${f.color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 27 27)"></circle>
+              </svg>
+              <span style="position:absolute;font-family:var(--font-display);font-size:21px;font-weight:700;">${f.pct}%</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const screens = {
+        home: (orient) => `
+          ${statusBar}
+          ${topBar('TNFS Mobil', 'TNFS v1.4')}
+          <main class="app-content">
+            ${orient === 'portrait'
+              ? `${connectCard}${statsCard}${mountsCard(5)}`
+              : `<div class="col-stack">${connectCard}${mountsCard(3)}</div><div class="col-stack">${statsCard}</div>`
+            }
+          </main>
+          <div class="m3-fab">+</div>
+          ${bottomNav('home')}
+        `,
+        vault: (orient) => `
+          ${statusBar}
+          ${topBar('ZX Vault', '5 Files')}
+          <main class="app-content" style="flex-direction:column;">
+            <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
+              <div class="search-bar" style="flex:1;min-width:460px;"><span>&#128269;</span><span>Search .tap or .sna in /zxvault...</span></div>
+              <div class="chips-row"><span class="chip active">All (5)</span><span class="chip">.TAP</span><span class="chip">.SNA</span></div>
+            </div>
+            <div class="vault-list">
+              ${(orient === 'portrait' ? vaultItems : vaultItems.slice(0, 4)).map(renderVaultRow).join('')}
+            </div>
+          </main>
+          <div class="m3-fab">+</div>
+          ${bottomNav('vault')}
+        `,
+        upload_portal: () => `
+          ${statusBar}
+          <div class="portal-backdrop">
+            <div class="portal-close">&times;</div>
+            <div class="portal-stage">
+              <div class="p-aura"></div>
+              <div class="p-outer"></div>
+              <div class="p-inner"></div>
+              <div class="p-core">+</div>
+            </div>
+            <h1 class="portal-h">Release to mount tape</h1>
+            <p class="portal-sub">Add your .tap or .sna file directly to ZX Vault</p>
+            <div class="portal-badges"><span>.TAP</span><span>.SNA</span></div>
+          </div>
+        `,
+        admin_login: (orient) => `
+          ${statusBar}
+          ${topBar('Admin Access', 'API 34+')}
+          <main class="app-content" style="justify-content:center;align-items:center;">
+            <div class="m3-card login-box" style="${orient === 'landscape' ? 'padding:28px 44px;gap:18px;' : 'padding:52px 44px;'}">
+              <div style="display:flex;align-items:center;gap:20px;">
+                ${logoSvg}
+                <div>
+                  <div class="card-h">ZX Network Spectranet Server</div>
+                  <div style="font-size:24px;color:var(--muted);">Authorized administrator &amp; Vault access</div>
+                </div>
+              </div>
+              <div class="input-field">Admin ID / Student: 2030250025</div>
+              <div class="input-field">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+              <div class="btn-full btn-plum-bg">Sign in with Google</div>
+              <div class="btn-full btn-navy-bg">Sign in as Admin</div>
+            </div>
+          </main>
+          ${bottomNav('admin')}
+        `
+      };
+
+      const list = [
+        ['home', 'portrait'], ['home', 'landscape'],
+        ['vault', 'portrait'], ['vault', 'landscape'],
+        ['upload_portal', 'portrait'], ['upload_portal', 'landscape'],
+        ['admin_login', 'portrait'], ['admin_login', 'landscape']
+      ];
+
+      root.innerHTML = list.map(([s, o]) => {
+        const isTarget = targetScreen === s && targetOrient === o;
+        return `<div class="screen-wrap ${o} ${isTarget ? 'is-target' : ''}">${screens[s](o)}</div>`;
+      }).join('');
+    })();
+  </script>
+</body>
+</html>
